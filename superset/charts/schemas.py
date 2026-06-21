@@ -1835,7 +1835,7 @@ CHART_SCHEMAS = (
     ChartDataAsyncResponseSchema,
     # TODO: These should optimally be included in the QueryContext schema as an `anyOf`
     #  in ChartDataPostProcessingOperation.options, but since `anyOf` is not
-    #  by Marshmallow<3, this is not currently possible.
+    #  by Marshmallow<3 which does not support anyOf in this context.
     ChartDataAdhocMetricSchema,
     ChartDataAggregateOptionsSchema,
     ChartDataContributionOptionsSchema,
