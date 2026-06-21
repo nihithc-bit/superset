@@ -295,7 +295,7 @@ class CacheManager:
         pub/sub messaging, atomic distributed locking, and streams. A higher-level
         service will eventually expose standardized interfaces on top of this backend.
 
-        Coordination primitives currently backed by this:
+        Coordination primitives backed by this:
         - Pub/Sub messaging for real-time abort/completion notifications
         - SET NX EX for atomic distributed lock acquisition
 
