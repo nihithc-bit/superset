@@ -196,7 +196,7 @@ class SecretsMigrator:
 
     - **Key rotation** — pass ``previous_secret_key``. Values are decrypted
       under the previous key and re-encrypted under the current ``SECRET_KEY``
-      using the currently-configured engine.
+      using the configured engine.
     - **Engine migration** — pass ``target_engine`` (e.g. ``AesGcmEngine``).
       Values are decrypted under the current ``SECRET_KEY`` with the source
       engine and re-encrypted with the target engine. This is how an existing
@@ -322,7 +322,7 @@ class SecretsMigrator:
     def _source_decryptors(self, encrypted_type: EncryptedType) -> list[EncryptedType]:
         """Candidate decryptors, tried in order, to recover a value's plaintext.
 
-        1. The column's configured type — current key + currently-configured
+        1. The column's configured type — current key + configured
            engine. During an engine migration this reads the source ciphertext
            while the config still points at the source engine.
         2. The previous key under each supported engine. Trying the column's
@@ -399,7 +399,7 @@ class SecretsMigrator:
         """
         Re-encrypts all columns in a Row into the target form.
 
-        The "target form" is current-key + currently-configured engine for a
+        The "target form" is current-key + configured engine for a
         ``SECRET_KEY`` rotation, or current-key + the requested engine for an
         engine migration (see ``_target_type``).
 
