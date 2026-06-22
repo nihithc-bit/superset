@@ -16,7 +16,7 @@
 # under the License.
 import logging
 import time
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 import sqlalchemy as sa
 
@@ -67,9 +67,10 @@ class LogPruneCommand(BaseCommand):
         # Log.dttm is stored as a naive UTC datetime (no tzinfo), so compute
         # the cutoff with utcnow() to avoid a naive/aware mismatch that raises
         # on PostgreSQL ("operator does not exist: timestamp without time zone").
-        select_stmt = sa.select(Log.id).where(
-            Log.dttm < datetime.utcnow() - timedelta(days=self.retention_period_days)
+        cutoff = datetime.now(timezone.utc) - timedelta(
+            days=self.retention_period_days,
         )
+        select_stmt = sa.select(Log.id).where(Log.dttm < cutoff)
 
         # Optionally limited by max_rows_per_run
         # order by oldest first for deterministic deletion
