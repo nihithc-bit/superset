@@ -269,3 +269,67 @@ def test_send_treats_redirect_as_failure(monkeypatch, mock_header_data) -> None:
 
     with pytest.raises(NotificationParamException, match="redirect"):
         webhook_notification.send()
+
+
+def test_send_direct_webhook_hit(monkeypatch, mock_header_data) -> None:
+    """
+    Smoke test: a successful POST to a webhook endpoint returns 200 and
+    send() completes without raising.
+    """
+    from superset.reports.models import ReportRecipients, ReportRecipientType
+    from superset.reports.notifications.base import NotificationContent
+
+    content = NotificationContent(
+        name="test alert",
+        header_data=mock_header_data,
+        description="Test description",
+        text="Report body",
+        url="https://superset.example.com/report/1",
+    )
+    webhook_notification = WebhookNotification(
+        recipient=ReportRecipients(
+            type=ReportRecipientType.WEBHOOK,
+            recipient_config_json='{"target": "https://example.com/webhook"}',
+        ),
+        content=content,
+    )
+
+    class MockCurrentApp:
+        config = {
+            "ALERT_REPORTS_WEBHOOK_HTTPS_ONLY": True,
+            "ALERT_REPORTS_WEBHOOK_ALLOW_INTERNAL_HOSTS": True,
+        }
+
+    class MockResponse:
+        status_code = 200
+        text = "OK"
+
+    post_call_args: list[tuple[tuple[object, ...], dict[str, object]]] = []
+
+    def mock_post(*args: object, **kwargs: object) -> MockResponse:
+        post_call_args.append((args, kwargs))
+        return MockResponse()
+
+    monkeypatch.setattr(
+        "superset.reports.notifications.webhook.current_app", MockCurrentApp
+    )
+    monkeypatch.setattr(
+        "superset.reports.notifications.webhook.feature_flag_manager.is_feature_enabled",
+        lambda flag: True,
+    )
+    monkeypatch.setattr(
+        "superset.reports.notifications.webhook.requests.post",
+        mock_post,
+    )
+
+    webhook_notification.send()
+
+    assert len(post_call_args) == 1
+    args, kwargs = post_call_args[0]
+    assert args[0] == "https://example.com/webhook"
+    payload = kwargs["json"]
+    assert isinstance(payload, dict)
+    assert payload["name"] == "test alert"
+    assert payload["text"] == "Report body"
+    assert kwargs["timeout"] == 60
+    assert kwargs["allow_redirects"] is False
