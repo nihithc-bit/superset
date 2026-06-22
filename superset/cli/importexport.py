@@ -152,7 +152,7 @@ def import_dashboards(path: str, username: Optional[str]) -> None:
         with ZipFile(path) as bundle:
             contents = get_contents_from_bundle(bundle)
     else:
-        with open(path) as file:
+        with open(path, encoding="utf-8") as file:
             contents = {path: file.read()}
     try:
         ImportDashboardsCommand(contents, overwrite=True).run()
@@ -189,7 +189,7 @@ def import_datasources(path: str, username: Optional[str] = "admin") -> None:
             with ZipFile(path) as bundle:
                 contents = get_contents_from_bundle(bundle)
         else:
-            with open(path) as file:
+            with open(path, encoding="utf-8") as file:
                 contents = {path: file.read()}
         try:
             ImportDatasetsCommand(contents, overwrite=True).run()
@@ -228,7 +228,7 @@ def legacy_export_dashboards(
         print(data)
     if dashboard_file:
         logger.info("Exporting dashboards to %s", dashboard_file)
-        with open(dashboard_file, "w") as data_stream:
+        with open(dashboard_file, "w", encoding="utf-8") as data_stream:
             data_stream.write(data)
 
 
@@ -280,7 +280,7 @@ def legacy_export_datasources(
         yaml.safe_dump(data, sys.stdout, default_flow_style=False)
     if datasource_file:
         logger.info("Exporting datasources to %s", datasource_file)
-        with open(datasource_file, "w") as data_stream:
+        with open(datasource_file, "w", encoding="utf-8") as data_stream:
             yaml.safe_dump(data, data_stream, default_flow_style=False)
 
 
@@ -322,7 +322,7 @@ def legacy_import_dashboards(path: str, recursive: bool, username: str) -> None:
         g.user = security_manager.find_user(username=username)
     contents = {}
     for path_ in files:
-        with open(path_) as file:
+        with open(path_, encoding="utf-8") as file:
             contents[path_.name] = file.read()
     try:
         ImportDashboardsCommand(contents).run()
@@ -376,7 +376,7 @@ def legacy_import_datasources(path: str, sync: str, recursive: bool) -> None:
         files.extend(path_object.rglob("*.yml"))
     contents = {}
     for path_ in files:
-        with open(path_) as file:
+        with open(path_, encoding="utf-8") as file:
             contents[path_.name] = file.read()
     try:
         ImportDatasetsCommand(
